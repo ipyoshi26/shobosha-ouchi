@@ -1,10 +1,6 @@
 'use strict';
 // 声は audio/<id>.m4a。同じ名前のファイルに置きかえると、家族の声になる。
 // audio/ がないとき(公開版)は、端末の読み上げ機能が tools/lines.tsv の文を話す。
-const VOICE_IDS = ('hello wash_mud wash_mud_hint wash_rinse wash_rinse_hint wash_wheel wash_polish wash_done call1 call2 call3 '
- + 'drive_hint cat cat_ok fire fire_hint fire_out thanks1 thanks2 thanks3 home nohome imagine trace_hint trace_roof trace_door trace_window '
- + 'imagine_done box box_ask night night_hint night_truck goodnight dark_start dark_roof dark_door dark_next dark_end '
- + 'song1 song2 song3 song4 song5 song6 song7 song8 songton songa songb songc').split(' ');
 const Sound = (() => {
   let ctx, master, voiceBus, songBus, cur, noise, noiseGain, noiseFilter;
   const raw = {}, buf = {};
@@ -12,9 +8,11 @@ const Sound = (() => {
   const text = {}, tts = window.speechSynthesis; let spoken = false, chant = [];
   const load = async id => { try { const r = await fetch(`audio/${id}.m4a`); if (r.ok) raw[id] = await r.arrayBuffer(); } catch (e) {} };
   const loading = (async () => {
-    if (new URLSearchParams(location.search).get('voice') !== 'ipad') await load(VOICE_IDS[0]);   // ?voice=ipad で公開版の声を試せる
-    if (raw[VOICE_IDS[0]]) await Promise.all(VOICE_IDS.slice(1).map(load));
-    if (Object.keys(raw).length < VOICE_IDS.length) try { for (const l of (await (await fetch('tools/lines.tsv')).text()).split('\n')) { const [id, t] = l.split('\t'); if (t) text[id] = t; } } catch (e) { console.warn('セリフを読めません'); }
+    const all = {}; try { for (const l of (await (await fetch('tools/lines.tsv')).text()).split('\n')) { const [id, t] = l.split('\t'); if (t) all[id] = t; } } catch (e) { console.warn('セリフを読めません'); }
+    const ids = Object.keys(all);
+    if (new URLSearchParams(location.search).get('voice') !== 'ipad') await load('hello');   // ?voice=ipad で公開版の声を試せる
+    if (raw.hello) await Promise.all(ids.map(id => raw[id] || load(id)));
+    for (const id of ids) if (!raw[id]) text[id] = all[id];
   })();
   // iPadの読み上げは、止めた直後の命令が抜けたり、詰まって黙ったりする。少し待ってから話し、始まらなければ2回までやり直す。
   let timers = [];
@@ -78,17 +76,20 @@ const Sound = (() => {
     [[60,.5],[62,.5],[64,1],[67,1],[64,1]], [[69,1],[67,1],[64,2]],
     [[65,.5],[64,.5],[62,1],[67,1],[59,1]], [[62,1],[59,1],[60,2]]];
   const CHORD = [48, 48, 53, 48, 48, 45, 43, 48];
-  const WORDS = [['song1','songton'],['song2','songa'],['song3','songton'],['song4','songb'],['song5','songton'],['song6','songton'],['song7','songton'],['song8','songc']];
-  function song({ words = true, verses = 2, gain = 1 } = {}) {   // 長さ(秒)を返す
+  const T3 = 'songton', WORDS = {
+    fire: [['song1',T3],['song2','songa'],['song3',T3],['song4','songb'],['song5',T3],['song6',T3],['song7',T3],['song8','songc']],
+    cake: [['c1',T3],['c2','ca'],['c3',T3],['c4','cb'],['c5',T3],['c6',T3],['c7',T3],['c8','songc']],
+    trash: [['t1',T3],['t2','ta'],['t3',T3],['t4','songb'],['t5',T3],['t6',T3],['t7',T3],['t8','songc']] };
+  function song({ words = 'fire', verses = 2, gain = 1 } = {}) {   // 長さ(秒)を返す
     stopSong(); if (!ctx) return 0; songBus = ctx.createGain(); songBus.gain.value = gain; songBus.connect(master);
     let t = .1;
     for (let v = 0; v < verses; v++) for (let p = 0; p < 4; p++) for (let h = 0; h < 2; h++) {
       const i = p * 2 + h; let b = 0;
       for (const [n, l] of TUNE[i]) { note(midi(n + 12), t + b * BEAT, l * BEAT + .35, .085, songBus); b += l; }
       note(midi(CHORD[i]), t, BEAT * 3.5, .09, songBus); note(midi(CHORD[i] + 7), t + 2 * BEAT, BEAT * 2, .05, songBus);
-      const w = words && buf[WORDS[v * 4 + p][h]];
+      const w = words && buf[WORDS[words][v * 4 + p][h]];
       if (w) { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 1.5; s.buffer = w; s.connect(g).connect(songBus); s.start(ctx.currentTime + t + .05); }
-      else if (words && text[WORDS[v * 4 + p][h]]) chant.push([ctx.currentTime + t, WORDS[v * 4 + p][h]]);
+      else if (words && text[WORDS[words][v * 4 + p][h]]) chant.push([ctx.currentTime + t, WORDS[words][v * 4 + p][h]]);
       t += 4 * BEAT;
     }
     return t + .5;

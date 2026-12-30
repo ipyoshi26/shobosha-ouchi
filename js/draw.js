@@ -63,6 +63,7 @@ function building(kind, x, y, s, t, smoke = 0) {
   at(x, y, s, () => {
     if (kind === 0) { rr(-140, -200, 280, 200, 12, '#f3dcb4', ink, 6); for (let i = 0; i < 7; i++) rr(-154 + i * 44, -206, 44, 48, [0, 0, 20, 20], i % 2 ? '#fff6e4' : '#d98b5f', ink, 4); rr(-112, -130, 120, 84, 10, '#cfe6e8', ink, 5); for (const [a, b] of [[-84, -66], [-34, -66]]) ell(a, b, 22, 13, '#c98a4b'); rr(38, -128, 70, 128, 10, '#a87350', ink, 5); circ(94, -60, 5, '#f6e7c8'); ell(0, -238, 58, 30, '#cf9150'); for (let i = -1; i < 2; i++) rr(i * 28 - 4, -254, 8, 22, 4, '#a96f38'); }
     if (kind === 1) { rr(-30, -150, 60, 152, 16, '#9a7455', ink, 6); for (const [a, b, r] of [[-80, -190, 70], [80, -190, 70], [0, -250, 82], [0, -180, 70]]) circ(a, b, r, '#7fa86b'); for (const [a, b] of [[-70, -170], [60, -210], [-10, -270], [95, -165]]) circ(a, b, 12, '#e0a24a'); }
+    if (kind === 3) { ell(0, -6, 170, 26, '#cbb07e'); g.beginPath(); g.moveTo(-130, 0); g.quadraticCurveTo(-30, -150, 90, 0); g.closePath(); g.fillStyle = '#dfc18c'; g.fill(); rr(70, -230, 10, 232, 4, '#a98460'); for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(75, -270); g.lineTo(75 - 130 + i * 65, -205); g.lineTo(75 - 65 + i * 65, -205); g.closePath(); g.fillStyle = i % 2 ? '#fff6e4' : '#d98b7c'; g.fill(); } }
     if (kind === 2) { poly([[-160, -170], [0, -250], [160, -170], [160, 0], [-160, 0]], '#9fb7bf', ink, 6); rr(-100, -140, 200, 140, 8, '#cddadb', ink, 5); for (let i = 1; i < 5; i++) rr(-98, -140 + i * 28, 196, 4, 0, '#9fb0b2'); rr(-90, -56, 60, 56, 6, '#c99a63', ink, 4); rr(-26, -46, 48, 46, 6, '#d9ae77', ink, 4); }
   });
 }
@@ -72,3 +73,60 @@ function finger(x, y, down = 0) {   // お手本の指
   at(x, y, 1, () => { g.rotate(-.35); rr(-15, -4, 30, 88, 15, '#ffe3cc', ink, 5); rr(-22, 56, 74, 66, 26, '#ffe3cc', ink, 5); rr(-12, 50, 24, 30, 8, '#ffe3cc'); }); g.globalAlpha = 1;
 }
 function cat(x, y, t) { at(x, y, 1, () => { g.strokeStyle = '#c99257'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, -48); g.quadraticCurveTo(-46, -60, -36 + Math.sin(t * 4) * 5, -96); g.stroke(); for (const a of [-20, 20]) rr(a - 5, -18 + Math.sin(t * 9 + a) * 4, 11, 20, 5, '#c99257'); ell(0, -36, 34, 24, '#dba768'); circ(28, -60, 23, '#dba768'); poly([[10, -74], [14, -96], [26, -80]], '#dba768'); poly([[32, -81], [44, -95], [47, -72]], '#dba768'); circ(24, -62, 3.4, ink); circ(38, -62, 3.4, ink); circ(32, -54, 2.6, '#a5604d'); }); }
+
+// ---- 新しい車と、出てくる動物・道具 ----
+function face(x, y, sleep, t, happy) {      // x,y: 両目のまん中
+  for (const e of [-23, 23]) if (sleep > .5 || (t % 4.3) < .13) { g.beginPath(); g.arc(x + e, y - 5, 11, .15 * Math.PI, .85 * Math.PI); g.strokeStyle = ink; g.lineWidth = 5; g.lineCap = 'round'; g.stroke(); } else { circ(x + e, y, 10, ink); circ(x + e + 3, y - 4, 3.5, '#fff'); }
+  g.beginPath(); g.arc(x, y + 49, happy ? 17 : 12, .12 * Math.PI, .88 * Math.PI); g.strokeStyle = ink; g.lineWidth = 5; g.lineCap = 'round'; g.stroke(); ell(x - 42, y + 51, 11, 7, '#f0998a'); ell(x + 42, y + 51, 11, 7, '#f0998a');
+}
+function tyre(x, wheel) { at(x, -34, 1, () => { circ(0, 0, 38, '#4f4b4d', ink, 6); circ(0, 0, 18, '#d6d3ca', ink, 4); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; circ(Math.cos(a) * 9, Math.sin(a) * 9, 2.6, ink); } }, wheel); }
+// ショベルカー。o.tip: バケットの先(車体の座標)。o.load: 砂が入っているか
+function digger(x, y, s, o = {}) {
+  const { sleep = 0, wheel = 0, t = 0, rot = 0, happy = 0, load = 0 } = o, px = 62, py = -128, A = 132, B = 118;
+  let [tx, ty] = o.tip || [172 + Math.sin(t * 1.3) * 4, -92 + Math.sin(t * 1.3) * 5]; const d0 = Math.hypot(tx - px, ty - py) || 1, d = clamp(d0, 40, A + B - 4); tx = px + (tx - px) / d0 * d; ty = py + (ty - py) / d0 * d;
+  const a = Math.atan2(ty - py, tx - px) - Math.acos(clamp((A * A + d * d - B * B) / (2 * A * d), -1, 1)), ex = px + Math.cos(a) * A, ey = py + Math.sin(a) * A;
+  at(x, y, s, () => {
+    ell(0, 2, 200, 13, 'rgba(60,50,40,.18)'); rr(-172, -66, 300, 66, 33, '#5d5a5c', ink, 6); for (let i = 0; i < 4; i++) at(-134 + i * 75, -33, 1, () => { circ(0, 0, 21, '#d6d3ca', ink, 4); circ(9, 0, 4, ink); }, wheel);
+    g.save(); g.translate(0, Math.sin(t * 2) * 1.5); rr(-190, -152, 150, 84, 20, '#e0a93a', ink, 6); for (let i = 0; i < 3; i++) rr(-170 + i * 30, -132, 14, 40, 6, '#b98425'); rr(-72, -226, 172, 160, 28, '#efbd4e', ink, 6); rr(-32, -206, 112, 76, 18, sleep > .5 ? '#9db0b8' : '#d8eef2', ink, 5); face(26, -168, sleep, t, happy); g.restore();
+    g.lineCap = 'round'; g.lineJoin = 'round'; for (const [w, c] of [[34, ink], [22, '#e0a93a']]) { g.beginPath(); g.moveTo(px + 22, py + 26); g.lineTo(ex, ey); g.lineTo(tx, ty); g.strokeStyle = c; g.lineWidth = w; g.stroke(); } circ(ex, ey, 8, ink);
+    if (load) circ(tx + 8, ty + 8, 28, '#dcbf8c'); poly([[tx - 24, ty - 6], [tx + 38, ty - 6], [tx + 30, ty + 34], [tx - 8, ty + 40], [tx - 26, ty + 20]], '#8d9a9b', ink, 5);
+  }, rot);
+}
+// ごみ収集車。うしろ(左)に大きな口。o.mouth: 口のあき具合
+function garbage(x, y, s, o = {}) {
+  const { sleep = 0, wheel = 0, t = 0, rot = 0, happy = 0, mouth = .25 } = o;
+  at(x, y, s, () => {
+    ell(0, 2, 215, 13, 'rgba(60,50,40,.18)'); g.save(); g.translate(0, Math.sin(t * 2) * 1.5);
+    rr(-150, -218, 206, 182, 22, '#5f9e86', ink, 6); rr(-122, -178, 150, 14, 7, '#7fb8a2'); rr(-122, -148, 150, 14, 7, '#7fb8a2'); at(-46, -100, 1, () => { for (let i = 0; i < 3; i++) at(0, 0, 1, () => poly([[-7, -30], [9, -30], [16, -14], [1, -14]], '#f6f0dd'), i / 3 * TAU); });
+    poly([[-150, -196], [-206, -110], [-206, -40], [-150, -40]], '#4d8a73', ink, 6); const m = 20 + 62 * mouth; g.beginPath(); g.ellipse(-180, -96, 24 + 8 * mouth, m / 2 + 8, .1, 0, TAU); g.fillStyle = '#6e3f3b'; g.fill(); g.strokeStyle = ink; g.lineWidth = 5; g.stroke(); ell(-180, -84 + m * .2, 15, 8 + 6 * mouth, '#e08f86');
+    rr(48, -205, 158, 168, 30, '#74b39b', ink, 6); rr(104, -232, 44, 28, 12, sleep > .5 ? '#a89a72' : '#f0cf6c', ink, 5); rr(84, -184, 108, 74, 18, sleep > .5 ? '#9db0b8' : '#d8eef2', ink, 5); face(139, -147, sleep, t, happy);
+    rr(192, -66, 24, 20, 8, sleep > .5 ? '#b9ab8c' : '#fbe08e', ink, 4); rr(-204, -52, 420, 18, 9, '#6b6f73', ink, 5); g.restore(); tyre(-105, wheel); tyre(125, wheel);
+  }, rot);
+}
+const FUR = { bear: ['#b98d66', '#c79a72'], rabbit: ['#e3d6d0', '#f1e7e2'], cat: ['#cf9c5f', '#dba768'], pig: ['#e5a9a3', '#efb9b2'], sheep: ['#efe9dc', '#f0d9c0'], panda: ['#5b5759', '#f4f0ea'] };
+function animal(x, y, s, kind, o = {}) {     // 原点は足もと。o.eat: もぐもぐ
+  const { t = 0, happy = 0, eat = 0, sad = 0 } = o, [b, h] = FUR[kind]; at(x, y - Math.abs(Math.sin(t * 5)) * 8 * happy, s, () => {
+    ell(0, 2, 46, 8, 'rgba(60,50,40,.16)'); ell(0, -36, 36, 40, b);
+    if (kind === 'rabbit') for (const a of [-15, 15]) { ell(a, -148, 11, 34, b); ell(a, -146, 5, 24, '#efb9b2'); } else if (kind === 'cat' || kind === 'pig') for (const a of [-1, 1]) poly([[a * 34, -104], [a * 28, -136], [a * 8, -122]], b); else if (kind !== 'sheep') for (const a of [-25, 25]) circ(a, -121, 13, b);
+    if (kind === 'sheep') for (let i = 0; i < 9; i++) circ(Math.cos(i / 9 * TAU) * 34, -94 + Math.sin(i / 9 * TAU) * 30, 16, b); circ(0, -94, 36, h); if (kind === 'panda') for (const a of [-14, 14]) ell(a, -97, 11, 13, b);
+    for (const a of [-14, 14]) { circ(a, -98, 4.5, kind === 'panda' ? '#fff' : ink); if (kind === 'panda') circ(a, -98, 2.5, ink); } if (kind === 'pig') { ell(0, -84, 13, 9, '#dd938c'); circ(-4, -84, 2, ink); circ(4, -84, 2, ink); } else circ(0, -87, 4, '#8a5a4c');
+    if (eat) ell(0, -74, 8, 3 + 5 * Math.abs(Math.sin(t * 7)), '#7a4640'); else { g.beginPath(); sad ? g.arc(0, -66, 8, 1.2 * Math.PI, 1.8 * Math.PI) : g.arc(0, -80, 9, .15 * Math.PI, .85 * Math.PI); g.strokeStyle = ink; g.lineWidth = 3.5; g.lineCap = 'round'; g.stroke(); }
+    ell(-25, -80, 7, 5, '#efa59b'); ell(25, -80, 7, 5, '#efa59b'); }); }
+function awning(x, y, s, lit) { at(x, y, s, () => { for (let i = 0; i < 6; i++) rr(-66 + i * 22, -88, 22, 20, [0, 0, 9, 9], i % 2 ? mix('#6a6f8c', '#f4ead6', lit) : mix('#5a4f6e', '#cf8a78', lit)); }); }
+// 飾り
+const DECO = ['leaf', 'flower', 'stone', 'shell', 'berry'];
+function deco(k, x, y, s = 1, rot = 0) { at(x, y, s, () => {
+  if (k === 'leaf') { g.beginPath(); g.moveTo(0, 26); g.quadraticCurveTo(-26, 0, 0, -28); g.quadraticCurveTo(26, 0, 0, 26); g.fillStyle = '#7fa86b'; g.fill(); g.strokeStyle = '#5f8450'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 28); g.lineTo(0, -18); g.stroke(); }
+  if (k === 'flower') { for (let i = 0; i < 6; i++) circ(Math.cos(i * 1.047) * 15, Math.sin(i * 1.047) * 15, 10, '#eaa7a0'); circ(0, 0, 10, '#f0cf6c'); }
+  if (k === 'stone') { ell(0, 0, 25, 18, '#a7b0b3'); ell(-7, -6, 8, 4, '#c6cdcf'); }
+  if (k === 'shell') { g.beginPath(); g.moveTo(0, 22); g.arc(0, 0, 25, .85 * Math.PI, .15 * Math.PI); g.closePath(); g.fillStyle = '#f3d3bd'; g.fill(); g.strokeStyle = '#d6a68c'; g.lineWidth = 3; for (const a of [-.9, -.45, 0, .45, .9]) { g.beginPath(); g.moveTo(0, 20); g.lineTo(Math.sin(a) * 22, -Math.cos(a) * 22); g.stroke(); } }
+  if (k === 'berry') { circ(0, 2, 20, '#8a86bf'); circ(-6, -4, 5, '#b4b0db'); poly([[-8, -16], [0, -26], [8, -16], [0, -11]], '#7fa86b'); }
+}, rot); }
+// ごみ
+function litter(k, x, y, s = 1, rot = 0) { at(x, y, s, () => {
+  if (k === 'bag') { circ(0, 4, 34, '#8fa3b5', ink, 5); poly([[-10, -28], [10, -28], [16, -46], [-16, -46]], '#8fa3b5', ink, 5); }
+  if (k === 'box') { rr(-34, -28, 68, 58, 6, '#c99a63', ink, 5); rr(-7, -28, 14, 58, 0, '#e3c08d'); }
+  if (k === 'paper') { rr(-26, -34, 52, 66, 5, '#fbf6e8', ink, 5); for (let i = 0; i < 3; i++) rr(-15, -20 + i * 15, 30, 5, 2, '#b9b5a8'); }
+  if (k === 'bottle') { rr(-9, -46, 18, 26, 4, '#a9cfbf', ink, 5); rr(-20, -24, 40, 60, 12, '#a9cfbf', ink, 5); rr(-10, -4, 20, 20, 4, '#f6f0dd'); }
+  if (k === 'can') { rr(-22, -32, 44, 64, 9, '#d98b7c', ink, 5); ell(0, -30, 19, 6, '#d6d3ca'); rr(-22, -6, 44, 12, 0, '#f6e7c8'); }
+}, rot); }

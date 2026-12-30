@@ -2,10 +2,10 @@
 const Parent = (() => {
   const $ = id => document.getElementById(id), root = $('parent'); let want = 0, typed = '', idleTimer = 0;
   const recs = () => store.get('records', []), save = r => store.set('records', r.slice(-60));
-  function startRecord(len) { const r = recs(); r.push({ at: Date.now(), len, status: 'playing' }); save(r); }
+  function startRecord(len, story) { const r = recs(); r.push({ at: Date.now(), len, story, status: 'playing' }); save(r); }
   function endRecord(status, sec) { const r = recs(), x = r[r.length - 1]; if (x && x.status === 'playing') { x.status = status; x.sec = Math.round(sec); save(r); } }
   function openGate() {
-    if (G.paused) return; G.paused = true; fingers.clear(); Sound.suspend();
+    if (G.paused) return; G.paused = true; dropAll(); Sound.suspend();
     const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7); want = a * b; typed = ''; $('quiz').textContent = `${a} × ${b} は？`; $('answer').innerHTML = '&nbsp;';
     root.hidden = false; $('gate').hidden = false; $('panel').hidden = true; idleTimer = setTimeout(back, 20000);
   }
@@ -27,7 +27,7 @@ const Parent = (() => {
     const c = r.filter(x => x.calm !== undefined), p = r.filter(x => x.played !== undefined);
     $('summary').textContent = c.length || p.length ? `泣かずに終われた：${c.filter(x => x.calm).length}/${c.length}回　ほかの遊びに移れた：${p.filter(x => x.played).length}/${p.length}回` : 'まだ「はい・いいえ」の回答がありません。';
     const ul = $('log'); ul.textContent = ''; const yn = v => v === undefined ? '－' : v ? 'はい' : 'いいえ';
-    for (const x of r.slice(-14).reverse()) { const li = document.createElement('li'), d = new Date(x.at); li.textContent = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}　${NAME[x.status]}${x.sec ? `（${Math.floor(x.sec / 60)}分${x.sec % 60}秒）` : ''}　泣かずに：${yn(x.calm)}　別の遊び：${yn(x.played)}`; ul.append(li); }
+    for (const x of r.slice(-14).reverse()) { const li = document.createElement('li'), d = new Date(x.at); li.textContent = `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}　${STORIES[x.story || 'fire'].name}・${NAME[x.status]}${x.sec ? `（${Math.floor(x.sec / 60)}分${x.sec % 60}秒）` : ''}　泣かずに：${yn(x.calm)}　別の遊び：${yn(x.played)}`; ul.append(li); }
     root.querySelector('[data-act=finish]').hidden = G.phase !== 'play' || ['box', 'night', 'dark'].includes(G.label);
   }
   $('len').onclick = e => { const v = +e.target.dataset.len; if (v) { store.set('len', v); render(); } };

@@ -10,8 +10,11 @@ const wait = s => { const e = G.T + s; return until(() => G.T >= e); };
 function say(id, rate) { const d = Sound.voice(id, rate) || 2; G.voiceEnd = G.T + d; return wait(d + .35); }
 const anim = (sec, fn) => { const a = G.T; return until(() => { const p = clamp((G.T - a) / sec); fn(p); return p >= 1; }); };
 const ease = p => p * p * (3 - 2 * p);
+// 指を全部はなす(持っている物も、ていねいに放す)
+function dropAll() { for (const id of [...fingers.keys()]) { fingers.delete(id); G.scene?.up?.(id); } }
 const progress = () => { G.idle = 0; G.hintN = 0; };
-const ask = (voice, pos) => { G.hint = { voice, pos, at: G.T }; G.idle = 0; G.hintSaid = -99; G.hintN = 0; };
+// drag: [持つ所, 運ぶ所] を返す関数。お手本の指が、その間を動く
+const ask = (voice, pos, drag) => { if (drag) pos = () => { const d = drag(); if (!d) return null; const q = clamp(((G.T % 2.8) / 2.8) * 1.3 - .15); return [lerp(d[0][0], d[1][0], ease(q)), lerp(d[0][1], d[1][1], ease(q)), 1]; }; G.hint = { voice, pos, drag, at: G.T }; G.idle = 0; G.hintSaid = -99; G.hintN = 0; };
 // 同じ場面が長引くほど、判定を甘くする(1倍→3倍)。触らなければ進まないのは同じ。
 const help = () => G.hint ? 1 + 2 * clamp((G.T - G.hint.at - 20) / 25) : 1;
 const elapsed = () => G.T - G.t0, plan = f => G.len * 60 * f;      // f: 予定全体の何割か
@@ -23,26 +26,33 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault(); const p = pt(e);
   if (p.x > W - 110 && p.y < 110) { clearTimeout(holdTimer); holdTimer = setTimeout(() => Parent.openGate(), 3000); }
   if (G.phase === 'dark' || G.phase === 'asleep') return;           // 眠ったあとは、触っても何も起きない
-  Sound.unlock(); G.lastTouch = G.T; fingers.set(e.pointerId, { ...p, px: p.x, py: p.y }); G.scene?.down?.(p);
+  Sound.unlock(); G.lastTouch = G.T; fingers.set(e.pointerId, { ...p, px: p.x, py: p.y }); G.scene?.down?.(p, e.pointerId);
 });
 cv.addEventListener('pointermove', e => {
   const f = fingers.get(e.pointerId); if (!f) return; const p = pt(e);
   if (p.x < W - 150 || p.y > 150) clearTimeout(holdTimer);
   const d = Math.hypot(p.x - f.x, p.y - f.y), n = Math.ceil(d / 20); G.lastTouch = G.T;
-  for (let i = 1; i <= n; i++) G.scene?.stroke?.({ x: lerp(f.x, p.x, i / n), y: lerp(f.y, p.y, i / n) }, d / n);
+  for (let i = 1; i <= n; i++) G.scene?.stroke?.({ x: lerp(f.x, p.x, i / n), y: lerp(f.y, p.y, i / n) }, d / n, e.pointerId);
   f.x = p.x; f.y = p.y;
 });
 for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e => {
-  clearTimeout(holdTimer); const f = fingers.get(e.pointerId); fingers.delete(e.pointerId);
-  if (f && ev === 'pointerup' && G.phase === 'start') begin();
+  clearTimeout(holdTimer); const f = fingers.get(e.pointerId); fingers.delete(e.pointerId); if (f) G.scene?.up?.(e.pointerId);
+  if (f && ev === 'pointerup' && G.phase === 'start') { const k = G.scene.hit(f); if (k) begin(k); }
 });
 for (const ev of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(ev, e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { fingers.clear(); clearTimeout(holdTimer); document.hidden ? Sound.suspend() : G.paused || Sound.resume(); if (!document.hidden) moonAt = G.T; });
+document.addEventListener('visibilitychange', () => { dropAll(); clearTimeout(holdTimer); document.hidden ? Sound.suspend() : G.paused || Sound.resume(); if (!document.hidden) moonAt = G.T; });
 
 // ---- 場面 ----
+// 選ぶ画面: 3台が並び、触った車のお話が始まる。終わると3台とも眠る。
 function startScene() {
-  return { draw() { skyland(0, 1); tree(W * .1, H * .62, 1.1); house(W * .88, H * .6, 1.1, '#f3dcb4', '#7fa0b0'); g.fillStyle = '#d9cdb4'; g.fillRect(-2, H * .74, W + 4, H * .16); truck(W / 2, H * .85, 1.45, { t: G.T }); const p = (G.T % 2.4) / 2.4; finger(W / 2 + 90, H * .52 + (p < .5 ? 26 * (1 - p * 2) : 0), p >= .5); } };
+  const keys = Object.keys(STORIES), X = i => W * [.18, .5, .82][i], Y = () => H * .72;
+  return { pick: null, hit(p) { const i = keys.findIndex((k, n) => Math.abs(p.x - X(n)) < W * .155 && p.y > Y() - 330 && p.y < Y() + 130); return this.pick = i < 0 ? null : keys[i]; },
+    draw() { skyland(0, 1); tree(W * .34, H * .5, .8); house(W * .66, H * .5, .9, '#f3dcb4', '#7fa0b0'); g.fillStyle = '#d9cdb4'; g.fillRect(-2, Y() - 20, W + 4, H * .13);
+      const turn = Math.floor(G.T / 2.6) % 3;
+      keys.forEach((k, i) => { ell(X(i), Y() + 12, W * .148, 34, ['#efc4b4', '#f3dfa8', '#bcd9c4'][i]); STORIES[k].ride(X(i), Y() + 8 - (this.pick === k ? 14 * Math.abs(Math.sin(G.T * 6)) : 0), .64, { t: G.T + i * 1.7, happy: this.pick === k || turn === i }); });
+      if (!this.pick) { const p = (G.T % 2.6) / 2.6; finger(X(turn) + 10, Y() - 60 + (p < .5 ? 26 * (1 - p * 2) : 0), p >= .5); } } };
 }
+function greetScene(happy = 0) { return { happy, draw() { skyland(0, 1); tree(W * .1, H * .62, 1.1); house(W * .88, H * .6, 1.1, '#f3dcb4', '#7fa0b0'); g.fillStyle = '#d9cdb4'; g.fillRect(-2, H * .74, W + 4, H * .16); G.ride(W / 2, H * .85, 1.45, { t: G.T, happy: 1 }); } }; }
 const MUD = [[-170, -120, 42], [-95, -55, 40], [-60, -140, 46], [10, -80, 42], [85, -65, 38], [175, -75, 38], [70, -200, 36], [-150, -178, 36]];
 const WASH = {
   mud: { spots: MUD, need: 380, kind: 'rub' }, bubble: { spots: MUD, need: 260, kind: 'water' },
@@ -80,7 +90,7 @@ function makeLeg(o) {
     draw(tx) {
       const mid = W * .5; skyland(this.dusk, n, .4);
       const cols = ['#f3dcb4', '#e8d3cc', '#d8e0cf']; for (let i = 0; i < 4; i++) { const x = W * (.12 + .25 * i + .05 * r(i)); if (this.goal !== undefined && x > W * .62) continue; (i + n) % 3 ? house(x, H * .52, .85 + .2 * r(i + 5), cols[(i + n) % 3], ['#c97f63', '#7fa0b0', '#9a8fae'][(i * 2 + n) % 3], this.dusk > .5 ? 1 : 0) : tree(x, H * .53, .9 + .2 * r(i)); }
-      if (this.goal !== undefined) building(this.goal, W * .84, H * .56, .8, G.T, 1);
+      if (this.goal !== undefined) building(this.goal, W * .84, H * .56, .8, G.T, this.goal < 3 ? 1 : 0);
       const road = (lw, c, dash = []) => { g.beginPath(); for (let x = -8; x <= W + 8; x += 12) g.lineTo(x, this.y(x)); g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'butt'; g.lineJoin = 'round'; g.setLineDash(dash); g.stroke(); g.setLineDash([]); };
       road(104, '#c9b999'); road(92, '#e6dac0'); road(6, '#fff8e6', [30, 26]);
       if (this.event === 'flowers') for (let i = 0; i < 7; i++) { const x = W * (.2 + i * .1), y = Math.min(H - 14, this.y(x) + 92 + (i % 2) * 14), b = ease(clamp((tx - x + 90) / 110)); rr(x - 3, y - 26, 6, 28, 3, '#7d9f63'); circ(x, y - 28, 6 + 3 * b, '#e8c067'); for (let k = 0; k < 6; k++) circ(x + Math.cos(k * 1.05) * 14 * b, y - 28 + Math.sin(k * 1.05) * 14 * b, 9 * b, ['#eaa7a0', '#f4f0e4', '#b9a8d2'][i % 3]); circ(x, y - 28, 7 * b, '#e8c067'); }
@@ -103,11 +113,11 @@ async function drive(o) {
       Sound.water(moving > 0, 'drive');
     },
     draw() {
-      if (off < 1 && old) { g.save(); g.translate(-W * ease(off), 0); old.leg.draw(W); g.translate(W, 0); leg.draw(0); g.restore(); const p = ease(off), wx = lerp(W - 125, W + 125, p); truck(wx - W * p, lerp(old.leg.y(W - 125), leg.y(125), p) + 22, TS, { t: G.T, wheel }); return; }
+      if (off < 1 && old) { g.save(); g.translate(-W * ease(off), 0); old.leg.draw(W); g.translate(W, 0); leg.draw(0); g.restore(); const p = ease(off), wx = lerp(W - 125, W + 125, p); G.ride(wx - W * p, lerp(old.leg.y(W - 125), leg.y(125), p) + 22, TS, { t: G.T, wheel }); return; }
       leg.draw(x); const c = leg.catP, cx = W * .5;
       const slope = Math.atan2(leg.y(x + 50) - leg.y(x - 50), 100);
       if (leg.event === 'cat' && c < .55) cat(cx, leg.y(cx) - 78 + Math.max(0, c) * 170, c > 0 ? G.T : 0);
-      truck(x, leg.y(x) + 22, TS, { t: G.T, wheel, rot: slope * .7 });
+      G.ride(x, leg.y(x) + 22, TS, { t: G.T, wheel, rot: slope * .7 });
       if (leg.event === 'cat' && c >= .55) cat(cx, leg.y(cx) - 78 + c * 170, c < 1 ? G.T : 0);
     } };
   const setHint = () => ask('drive_hint', () => { const q = (G.T % 2.6) / 2.6, hx = Math.min(W - 30, x + 20 + q * 190); return [hx, leg.y(hx) - 10, 1]; });
@@ -163,24 +173,24 @@ function boxScene() {      // 現実の遊びのお手本: 箱 → 車を出す 
     if (out > 0) truck(lerp(W * .2, cx, out), y - Math.sin(out * Math.PI) * 130, .58, { t: 1, sleep: 0, wheel: out * 8 });
     rr(W * .2 - 125, y - 110, 250, 115, 12, '#c99a63', ink, 6); rr(W * .2 - 45, y - 76, 90, 20, 10, '#8a6a4a'); } };
 }
-function nightScene() {
+function nightScene(shop) {
   const hs = Array.from({ length: 6 }, (_, i) => ({ x: .1 + i * .16, y: i % 2 ? .6 : .55, lit: 1, on: true })); const sc = { hs, sleep: 0, pat: false, patReady: false,
     left: () => hs.filter(h => h.on), down(p) { if (!G.hint) return; if (this.patReady) { if (Math.hypot(p.x - W / 2 - 60, p.y - H * .8) < 240) { this.pat = true; progress(); } return; } for (const h of hs) if (h.on && Math.hypot(p.x - h.x * W, p.y - (h.y * H - 60)) < 92) { h.on = false; progress(); Sound.lull(6 - this.left().length); break; } },
     update(dt) { for (const h of hs) if (!h.on) h.lit = Math.max(0, h.lit - dt * 1.2); },
     draw() { skyland(1, 0, .42); circ(W * .84, H * .14, 42, '#f6e9bd'); for (let i = 0; i < 14; i++) circ(W * ((i * .37 + .05) % 1), H * (.04 + (i * .13) % .27), 2.5, 'rgba(255,248,220,.75)');
-      hs.forEach((h, i) => { if (h.lit) { g.globalAlpha = .28 * h.lit; circ(h.x * W, h.y * H - 60, 92, '#ffdc86'); g.globalAlpha = 1; } house(h.x * W, h.y * H, 1.05, mix('#5d6280', '#d8c9b0', h.lit * .6), mix('#454a68', '#a87a70', h.lit * .6), h.lit, '#474d6b'); });
-      g.fillStyle = '#5b6272'; g.fillRect(-2, H * .86, W + 4, H); truck(W / 2, H * .95, .9, { t: G.T, sleep: this.sleep }); g.fillStyle = `rgba(25,28,58,${.2 + .3 * this.sleep})`; g.fillRect(-2, 0, W + 4, H); } };
+      hs.forEach((h, i) => { if (h.lit) { g.globalAlpha = .28 * h.lit; circ(h.x * W, h.y * H - 60, 92, '#ffdc86'); g.globalAlpha = 1; } house(h.x * W, h.y * H, 1.05, mix('#5d6280', '#d8c9b0', h.lit * .6), mix('#454a68', '#a87a70', h.lit * .6), h.lit, '#474d6b'); if (shop) awning(h.x * W, h.y * H, 1.05, h.lit); });
+      g.fillStyle = '#5b6272'; g.fillRect(-2, H * .86, W + 4, H); G.ride(W / 2, H * .95, .9, { t: G.T, sleep: this.sleep }); g.fillStyle = `rgba(25,28,58,${.2 + .3 * this.sleep})`; g.fillRect(-2, 0, W + 4, H); } };
   return sc;
 }
 
 // ---- 物語 ----
 function reset() { waiters = []; fingers.clear(); G.hint = null; G.fade = 0; Sound.stopVoice(); Sound.stopSong(); Sound.water(false); }
 let starting = false;
-async function begin() {
+async function begin(kind) {
   if (starting) return; starting = true; Sound.unlock(); await Sound.ready(); starting = false; if (G.phase !== 'start' || G.paused) return;
-  reset(); G.phase = 'play'; G.len = store.get('len', 10); G.t0 = G.lastTouch = G.T; legNo = 0; lastY = null; Parent.startRecord(G.len); story();
+  reset(); G.phase = 'play'; G.story = kind; G.ride = STORIES[kind].ride; G.len = store.get('len', 10); G.t0 = G.lastTouch = G.T; legNo = 0; lastY = null; Parent.startRecord(G.len, kind); STORIES[kind].play();
 }
-async function story() {
+async function storyFire() {
   G.label = 'wash'; const w = washScene(); G.scene = w; w.set('mud'); await say('hello');
   await washStage(w, 'mud', 'wash_mud', 'wash_mud_hint'); await washStage(w, 'bubble', 'wash_rinse', 'wash_rinse_hint');
   if (elapsed() + 15 < plan(.2)) await washStage(w, 'wheel', 'wash_wheel', 'wash_mud_hint');
@@ -188,23 +198,24 @@ async function story() {
   w.stage = null; w.spots = []; w.happy = 1; anim(1, p => w.shine = p); Sound.chime(); await say('wash_done'); await wait(1);
   for (let k = 0; k < 3; k++) { G.label = 'fire' + (k + 1); await say('call' + (k + 1)); G.scene = null; await journey(plan(.2 + .5 * (k + 1) / 3) - 34, { goal: k }); await fire(k); }
   G.label = 'home'; await say('home'); G.scene = null; await journey(plan(.9) - 75, { dusk: .35, plain: true });
-  const l = lotScene(); G.scene = l; Sound.song({ words: false, verses: 1, gain: .35 }); await wait(1.5); await say('nohome'); await wait(.6);
+  const l = lotScene(); G.scene = l; Sound.song({ words: '', verses: 1, gain: .35 }); await wait(1.5); await say('nohome'); await wait(.6);
   await trace(l, 'wall', 'imagine'); await trace(l, 'roof', 'trace_roof'); if (elapsed() + 25 < plan(.9)) await trace(l, 'door', 'trace_door'); if (elapsed() + 20 < plan(.9)) await trace(l, 'window', 'trace_window');
   await anim(1.5, p => l.solid = p); const x0 = l.tx; await anim(3, p => { const q = ease(p); l.wheel = q * 14; l.tx = lerp(x0, .66, q); l.ts = lerp(.76, .64, q); }); await say('imagine_done'); await wait(1);
   await ending();
 }
+async function boxFire() { G.label = 'box'; G.scene = boxScene(); await say('box'); await wait(5.5); await say('box_ask'); await wait(3); }
 async function ending() {
-  G.label = 'box'; G.scene = boxScene(); await say('box'); await wait(5.5); await say('box_ask'); await wait(3);
-  G.label = 'night'; const n = nightScene(); G.scene = n; Sound.song({ words: false, verses: 2, gain: .35 });
-  ask('night_hint', () => { const h = n.left()[0]; return h && [h.x * W, h.y * H - 45 + 12 * Math.sin(G.T * 4), 1]; }); await say('night'); await until(() => !n.left().length);
+  const st = STORIES[G.story]; await st.box();
+  G.label = 'night'; const n = nightScene(st.shop); G.scene = n; Sound.song({ words: '', verses: 2, gain: .35 });
+  ask('night_hint', () => { const h = n.left()[0]; return h && [h.x * W, h.y * H - 45 + 12 * Math.sin(G.T * 4), 1]; }); await say(st.shop ? 'night_shop' : 'night'); await until(() => !n.left().length);
   n.patReady = true; ask('night_truck', () => [W / 2 + 125, H * .72 + 12 * Math.sin(G.T * 4), 1]); await say('night_truck'); await until(() => n.pat); G.hint = null; Sound.lull(6);
   await anim(1.5, p => n.sleep = p); await say('goodnight'); Sound.stopSong(.8); await anim(5, p => G.fade = p); await dark();
 }
 function sleep(status) { G.phase = 'asleep'; G.scene = null; G.hint = null; fingers.clear(); Sound.water(false); store.set('asleep', true); Parent.endRecord(status, elapsed()); }
 async function dark() {
   G.label = 'dark'; sleep('finished'); G.phase = 'dark'; const a = G.T, to = s => until(() => G.T >= a + s);
-  await wait(2); await say('dark_start'); await wait(1); Sound.song({ gain: .8 });
-  await to(105); await say('dark_roof'); await to(165); await say('dark_door'); await to(225); await say('dark_next'); await to(290); await say('dark_end'); G.phase = 'asleep';
+  const d = STORIES[G.story].dark; await wait(2); await say(d[0]); await wait(1); Sound.song({ words: G.story, gain: .8 });
+  await to(105); await say(d[1]); await to(165); await say(d[2]); await to(225); await say(d[3]); await to(290); await say('dark_end'); G.phase = 'asleep';
 }
 async function leave() { waiters = []; G.hint = null; Sound.stopVoice(); await anim(8, p => G.fade = p); sleep('left'); }    // 途中で離れた: 静かに眠る
 
@@ -223,6 +234,12 @@ function frame(now) {
   if (G.hint && G.phase === 'play') { if (G.idle > 6 && G.T > G.voiceEnd + 3) { const p = G.hint.pos(); if (p) finger(...p); if (G.T - G.hintSaid > [12, 16, 30][Math.min(G.hintN, 2)]) { G.hintN++; G.hintSaid = G.T; say(G.hint.voice); } } if (G.T - G.lastTouch > 180) leave(); }
   if (G.fade > 0) { g.fillStyle = `rgba(0,0,0,${G.fade})`; g.fillRect(-2, -2, W + 4, H + 4); }
 }
+// ---- お話の一覧 ----
+const STORIES = {
+  fire: { name: '消防車', ride: truck, play: () => storyFire(), box: () => boxFire(), dark: ['dark_start', 'dark_roof', 'dark_door', 'dark_next'] },
+  cake: { name: 'ケーキやさん', ride: digger, play: () => storyCake(), box: () => boxCake(), shop: true, dark: ['cake_dark1', 'cake_dark2', 'cake_dark3', 'cake_dark4'] },
+  trash: { name: 'ごみ収集車', ride: garbage, play: () => storyTrash(), box: () => boxTrash(), dark: ['trash_dark1', 'trash_dark2', 'trash_dark3', 'trash_dark4'] },
+};
 addEventListener('resize', resize); resize();
 function toStart() { reset(); store.set('asleep', false); G.phase = 'start'; G.scene = startScene(); }
 if (store.get('asleep', false)) { G.phase = 'asleep'; moonAt = G.T; } else G.scene = startScene();
