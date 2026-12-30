@@ -4,3 +4,6 @@ audio/
 *.aiff
 *.app/
 .DS_Store
+
+# 家での原因調べ用
+tools/voice-check.html
