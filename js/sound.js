@@ -16,13 +16,22 @@ const Sound = (() => {
     if (raw[VOICE_IDS[0]]) await Promise.all(VOICE_IDS.slice(1).map(load));
     if (Object.keys(raw).length < VOICE_IDS.length) try { for (const l of (await (await fetch('tools/lines.tsv')).text()).split('\n')) { const [id, t] = l.split('\t'); if (t) text[id] = t; } } catch (e) { console.warn('セリフを読めません'); }
   })();
-  function speak(id, rate = 1, gain = 1) {     // 長さは文字数からの見積もり
-    if (!tts || !text[id]) return 0; tts.cancel(); const u = new SpeechSynthesisUtterance(text[id]), v = tts.getVoices().find(v => v.lang.replace('_', '-') === 'ja-JP' && v.localService);
-    u.lang = 'ja-JP'; if (v) u.voice = v; u.rate = .9; u.pitch = rate > 1 ? 1.4 : 1; u.volume = volume * gain; Sound.utter = u; tts.speak(u); return .8 + text[id].length * .19;
+  // iPadの読み上げは、止めた直後の命令が抜けたり、詰まって黙ったりする。少し待ってから話し、始まらなければ2回までやり直す。
+  let timers = [];
+  function hush() { timers.forEach(clearTimeout); timers = []; if (!tts || !(tts.speaking || tts.pending)) return false; tts.cancel(); return true; }
+  function utter(id, rate, gain, tries) {
+    const u = new SpeechSynthesisUtterance(text[id]), v = tts.getVoices().find(v => v.lang.replace('_', '-') === 'ja-JP' && v.localService); let began = false;
+    u.lang = 'ja-JP'; if (v) u.voice = v; u.rate = .9; u.pitch = rate > 1 ? 1.4 : 1; u.volume = volume * gain;
+    u.onstart = u.onend = () => { began = true; }; u.onerror = e => { if (e.error === 'not-allowed') spoken = false; };   // 次のタッチで許可を取り直す
+    Sound.utter = u; tts.resume(); tts.speak(u);
+    if (tries < 2) timers.push(setTimeout(() => { if (began || (tts.speaking && !tts.pending)) return; tts.cancel(); timers.push(setTimeout(() => utter(id, rate, gain, tries + 1), 150)); }, 1200));
+  }
+  function speak(id, rate = 1, gain = 1, cut = false) {     // 長さは文字数からの見積もり
+    if (!tts || !text[id]) return 0; timers.push(setTimeout(() => utter(id, rate, gain, 0), (hush() || cut) ? 150 : 0)); return .9 + text[id].length * .19;
   }
   setInterval(() => { if (ctx && ctx.state === 'running' && chant.length && ctx.currentTime >= chant[0][0]) speak(chant.shift()[1], 1, .8); }, 40);
   function unlock() {
-    if (!spoken && tts) { spoken = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); }   // iPadは最初のタッチで許可がいる
+    if (!spoken && tts && !tts.speaking) { spoken = true; const u = new SpeechSynthesisUtterance(' '); u.volume = 0; tts.speak(u); }   // iPadは最初のタッチで許可がいる
     if (!ctx) {
       try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
       ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -43,9 +52,9 @@ const Sound = (() => {
     await Promise.all(Object.keys(raw).map(id => buf[id] ? 0 : new Promise(ok =>
       ctx.decodeAudioData(raw[id].slice(0), b => { buf[id] = b; ok(); }, () => { console.warn('再生できない音声', id); ok(); }))));
   }
-  function stopVoice() { if (tts && Object.keys(text).length) tts.cancel(); if (cur) { try { cur.stop(); } catch (e) {} cur = null; } }
+  function stopVoice() { const cut = hush(); if (cur) { try { cur.stop(); } catch (e) {} cur = null; } return cut; }
   function voice(id, rate = 1) {            // 長さ(秒)を返す
-    stopVoice(); if (!buf[id]) return speak(id, rate);
+    const cut = stopVoice(); if (!buf[id]) return speak(id, rate, 1, cut);
     const s = ctx.createBufferSource(); s.buffer = buf[id]; s.playbackRate.value = rate; s.connect(voiceBus); s.start();
     cur = s; return buf[id].duration / rate;
   }
@@ -90,7 +99,7 @@ const Sound = (() => {
     chime() { [72, 76, 79].forEach((n, i) => note(midi(n), i * .16, .7, .1)); },
     pop(n = 0) { note(midi(72 + [0, 2, 4, 7, 9, 12, 14][n % 7]), 0, .4, .09); },
     lull(n = 0) { note(midi(76 - [0, 2, 4, 7, 9, 12, 14][n % 7]), 0, 1.1, .1); },
-    suspend() { if (Object.keys(text).length) tts?.cancel(); if (ctx) ctx.suspend(); }, resume() { if (ctx) ctx.resume(); },
+    suspend() { hush(); if (ctx) ctx.suspend(); }, resume() { if (!hush()) tts?.resume(); spoken = false; if (ctx) ctx.resume(); },
     set volume(v) { volume = v; if (master) master.gain.value = v; }, get volume() { return volume; },
     get info() { return { state: ctx && ctx.state, decoded: Object.keys(buf).length }; }
   };
