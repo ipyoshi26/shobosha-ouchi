@@ -53,7 +53,7 @@ function decoScene() {
     draw() { skyland(0, 1, .36); g.fillStyle = '#efdcb1'; g.fillRect(-2, H * .58, W + 4, H); digger(W * .13, H * .72, .5, { t: G.T, happy: 1 }); rr(cx() - 330, cy() + 8, 660, 26, 13, '#c99a63', ink, 5);
       cakeBody(cx(), cy()); rr(W / 2 - 360, ty() - 56, 720, 112, 24, '#fbf5e6', '#c9b999', 5); DECO.forEach((k, i) => deco(k, tx(i), ty(), 1.35));
       for (const o of this.list) deco(o.k, o.x, o.y, o.id ? 1.35 : 1, o.r);
-      if (this.bellOn) { const [x, y] = bell(); g.globalAlpha = clamp(this.bellOn); circ(x, y, 58, '#fbf5e6', '#c9b999', 5); at(x, y, 1, () => { circ(0, 26, 8, ink); g.beginPath(); g.moveTo(-32, 20); g.quadraticCurveTo(-24, 12, -22, -6); g.arc(0, -8, 22, Math.PI, 0); g.quadraticCurveTo(24, 12, 32, 20); g.closePath(); g.fillStyle = '#efc658'; g.fill(); g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); }, Math.sin(G.T * 7) * (.06 + this.wob * .3)); g.globalAlpha = 1; } },
+      if (this.bellOn) { const [x, y] = bell(); g.globalAlpha = clamp(this.bellOn); bellIcon(x, y, this.wob, G.T); g.globalAlpha = 1; } },
     hintDrag() { const i = this.list.length % 5; return [[tx(i), ty()], [cx() - 120 + (this.list.length * 71) % 240, cy() - 90]]; }, bell };
 }
 function slice(x, y, s, ds) { at(x, y, s, () => { ell(0, 6, 62, 13, '#f7f2e6'); ell(0, 3, 50, 8, '#ded5c2'); tierCake(0, 2, { w: 80, h: 54 }); ds.forEach((k, i) => deco(k, (i - 1) * 24, i === 1 ? -60 : -52, .62)); }); }

@@ -63,6 +63,7 @@ function building(kind, x, y, s, t, smoke = 0) {
   at(x, y, s, () => {
     if (kind === 0) { rr(-140, -200, 280, 200, 12, '#f3dcb4', ink, 6); for (let i = 0; i < 7; i++) rr(-154 + i * 44, -206, 44, 48, [0, 0, 20, 20], i % 2 ? '#fff6e4' : '#d98b5f', ink, 4); rr(-112, -130, 120, 84, 10, '#cfe6e8', ink, 5); for (const [a, b] of [[-84, -66], [-34, -66]]) ell(a, b, 22, 13, '#c98a4b'); rr(38, -128, 70, 128, 10, '#a87350', ink, 5); circ(94, -60, 5, '#f6e7c8'); ell(0, -238, 58, 30, '#cf9150'); for (let i = -1; i < 2; i++) rr(i * 28 - 4, -254, 8, 22, 4, '#a96f38'); }
     if (kind === 1) { rr(-30, -150, 60, 152, 16, '#9a7455', ink, 6); for (const [a, b, r] of [[-80, -190, 70], [80, -190, 70], [0, -250, 82], [0, -180, 70]]) circ(a, b, r, '#7fa86b'); for (const [a, b] of [[-70, -170], [60, -210], [-10, -270], [95, -165]]) circ(a, b, 12, '#e0a24a'); }
+    if (kind === 4) { rr(-140, -190, 280, 190, 12, '#f6ead0', ink, 6); rr(-156, -214, 312, 40, 10, '#cf5b52', ink, 6); rr(-34, -104, 68, 104, 8, '#a87350', ink, 5); rr(-118, -118, 60, 54, 8, '#cfe6e8', ink, 5); rr(58, -118, 60, 54, 8, '#cfe6e8', ink, 5); envelope(0, -236, .8); }
     if (kind === 3) { ell(0, -6, 170, 26, '#cbb07e'); g.beginPath(); g.moveTo(-130, 0); g.quadraticCurveTo(-30, -150, 90, 0); g.closePath(); g.fillStyle = '#dfc18c'; g.fill(); rr(70, -230, 10, 232, 4, '#a98460'); for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(75, -270); g.lineTo(75 - 130 + i * 65, -205); g.lineTo(75 - 65 + i * 65, -205); g.closePath(); g.fillStyle = i % 2 ? '#fff6e4' : '#d98b7c'; g.fill(); } }
     if (kind === 2) { poly([[-160, -170], [0, -250], [160, -170], [160, 0], [-160, 0]], '#9fb7bf', ink, 6); rr(-100, -140, 200, 140, 8, '#cddadb', ink, 5); for (let i = 1; i < 5; i++) rr(-98, -140 + i * 28, 196, 4, 0, '#9fb0b2'); rr(-90, -56, 60, 56, 6, '#c99a63', ink, 4); rr(-26, -46, 48, 46, 6, '#d9ae77', ink, 4); }
   });
@@ -130,3 +131,20 @@ function litter(k, x, y, s = 1, rot = 0) { at(x, y, s, () => {
   if (k === 'bottle') { rr(-9, -46, 18, 26, 4, '#a9cfbf', ink, 5); rr(-20, -24, 40, 60, 12, '#a9cfbf', ink, 5); rr(-10, -4, 20, 20, 4, '#f6f0dd'); }
   if (k === 'can') { rr(-22, -32, 44, 64, 9, '#d98b7c', ink, 5); ell(0, -30, 19, 6, '#d6d3ca'); rr(-22, -6, 44, 12, 0, '#f6e7c8'); }
 }, rot); }
+
+// ---- 郵便車とお手紙 ----
+function envelope(x, y, s, mark) { at(x, y, s, () => { rr(-58, -38, 116, 76, 8, '#fffaf0', ink, 5); g.beginPath(); g.moveTo(-54, -34); g.lineTo(0, 10); g.lineTo(54, -34); g.strokeStyle = '#c9b99a'; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); if (mark) { circ(0, 2, 31, '#fff', '#d9897c', 4); headMark(mark, 0, 2, 27); } }); }
+function headMark(kind, x, y, r) { g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); const s = r / (kind === 'rabbit' ? 62 : 50); animal(x, y + (kind === 'rabbit' ? 116 : 98) * s, s, kind); g.restore(); }
+// 郵便車: 消防車と見分けやすいよう、上がクリーム色の箱形で、封筒の印つき。o.load: 屋根の小包
+function mail(x, y, s, o = {}) {
+  const { sleep = 0, wheel = 0, t = 0, rot = 0, happy = 0 } = o;
+  at(x, y, s, () => {
+    ell(0, 2, 200, 13, 'rgba(60,50,40,.18)'); g.save(); g.translate(0, Math.sin(t * 2) * 1.5);
+    rr(-190, -222, 262, 186, 30, '#f6ead0', ink, 6); rr(-187, -112, 256, 74, [0, 0, 10, 10], '#cf5b52'); rr(-190, -222, 262, 186, 30, null, ink, 6); envelope(-60, -146, .92);
+    rr(40, -196, 160, 158, 34, '#f6ead0', ink, 6); rr(43, -92, 154, 52, [0, 0, 12, 12], '#cf5b52'); rr(40, -196, 160, 158, 34, null, ink, 6);
+    rr(82, -178, 106, 72, 20, sleep > .5 ? '#9db0b8' : '#d8eef2', ink, 5); face(136, -143, sleep, t, happy);
+    rr(188, -66, 22, 20, 8, sleep > .5 ? '#b9ab8c' : '#fbe08e', ink, 4); rr(-200, -50, 410, 16, 8, '#6b6f73', ink, 5); g.restore(); tyre(-115, wheel); tyre(122, wheel);
+  }, rot);
+}
+function postbox(x, y, s, kind, bump = 0) { at(x, y, s, () => { ell(0, 4, 58, 11, 'rgba(60,50,40,.16)'); rr(-12, -84, 24, 86, 6, '#9a7455', ink, 5); rr(-72, -236 - bump * 8, 144, 158, [70, 70, 14, 14], '#d9705f', ink, 6); rr(-42, -124 - bump * 8, 84, 14, 7, '#6e3f3b'); circ(0, -176 - bump * 8, 42, '#fffaf0', ink, 4); headMark(kind, 0, -176 - bump * 8, 38); }); }
+function bellIcon(x, y, wob, t) { circ(x, y, 58, '#fbf5e6', '#c9b999', 5); at(x, y, 1, () => { circ(0, 26, 8, ink); g.beginPath(); g.moveTo(-32, 20); g.quadraticCurveTo(-24, 12, -22, -6); g.arc(0, -8, 22, Math.PI, 0); g.quadraticCurveTo(24, 12, 32, 20); g.closePath(); g.fillStyle = '#efc658'; g.fill(); g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); }, Math.sin(t * 7) * (.06 + wob * .3)); }

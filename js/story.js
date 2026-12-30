@@ -43,13 +43,13 @@ for (const ev of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventL
 document.addEventListener('visibilitychange', () => { dropAll(); clearTimeout(holdTimer); document.hidden ? Sound.suspend() : G.paused || Sound.resume(); if (!document.hidden) moonAt = G.T; });
 
 // ---- 場面 ----
-// 選ぶ画面: 3台が並び、触った車のお話が始まる。終わると3台とも眠る。
+// 選ぶ画面: 車が並び、触った車のお話が始まる。終わると、どの車も一緒に眠る。
 function startScene() {
-  const keys = Object.keys(STORIES), X = i => W * [.18, .5, .82][i], Y = () => H * .72;
-  return { pick: null, hit(p) { const i = keys.findIndex((k, n) => Math.abs(p.x - X(n)) < W * .155 && p.y > Y() - 330 && p.y < Y() + 130); return this.pick = i < 0 ? null : keys[i]; },
+  const keys = Object.keys(STORIES), X = i => W * (i + .5) / keys.length, Y = () => H * .72;
+  return { pick: null, hit(p) { const i = keys.findIndex((k, n) => Math.abs(p.x - X(n)) < W * .48 / keys.length && p.y > Y() - 330 && p.y < Y() + 130); return this.pick = i < 0 ? null : keys[i]; },
     draw() { skyland(0, 1); tree(W * .34, H * .5, .8); house(W * .66, H * .5, .9, '#f3dcb4', '#7fa0b0'); g.fillStyle = '#d9cdb4'; g.fillRect(-2, Y() - 20, W + 4, H * .13);
-      const turn = Math.floor(G.T / 2.6) % 3;
-      keys.forEach((k, i) => { ell(X(i), Y() + 12, W * .148, 34, ['#efc4b4', '#f3dfa8', '#bcd9c4'][i]); STORIES[k].ride(X(i), Y() + 8 - (this.pick === k ? 14 * Math.abs(Math.sin(G.T * 6)) : 0), .64, { t: G.T + i * 1.7, happy: this.pick === k || turn === i }); });
+      const turn = Math.floor(G.T / 2.6) % keys.length;
+      keys.forEach((k, i) => { ell(X(i), Y() + 12, W * .44 / keys.length, 28, ['#efc4b4', '#f3dfa8', '#bcd9c4', '#cfcbe4'][i]); STORIES[k].ride(X(i), Y() + 8 - (this.pick === k ? 14 * Math.abs(Math.sin(G.T * 6)) : 0), .52, { t: G.T + i * 1.7, happy: this.pick === k || turn === i }); });
       if (!this.pick) { const p = (G.T % 2.6) / 2.6; finger(X(turn) + 10, Y() - 60 + (p < .5 ? 26 * (1 - p * 2) : 0), p >= .5); } } };
 }
 function greetScene(happy = 0) { return { happy, draw() { skyland(0, 1); tree(W * .1, H * .62, 1.1); house(W * .88, H * .6, 1.1, '#f3dcb4', '#7fa0b0'); g.fillStyle = '#d9cdb4'; g.fillRect(-2, H * .74, W + 4, H * .16); G.ride(W / 2, H * .85, 1.45, { t: G.T, happy: 1 }); } }; }
@@ -239,6 +239,7 @@ const STORIES = {
   fire: { name: '消防車', ride: truck, play: () => storyFire(), box: () => boxFire(), dark: ['dark_start', 'dark_roof', 'dark_door', 'dark_next'] },
   cake: { name: 'ケーキやさん', ride: digger, play: () => storyCake(), box: () => boxCake(), shop: true, dark: ['cake_dark1', 'cake_dark2', 'cake_dark3', 'cake_dark4'] },
   trash: { name: 'ごみ収集車', ride: garbage, play: () => storyTrash(), box: () => boxTrash(), dark: ['trash_dark1', 'trash_dark2', 'trash_dark3', 'trash_dark4'] },
+  mail: { name: '郵便車', ride: mail, play: () => storyMail(), box: () => boxMail(), dark: ['mail_dark1', 'mail_dark2', 'mail_dark3', 'mail_dark4'] },
 };
 addEventListener('resize', resize); resize();
 function toStart() { reset(); store.set('asleep', false); G.phase = 'start'; G.scene = startScene(); }
