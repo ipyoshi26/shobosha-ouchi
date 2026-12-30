@@ -37,7 +37,7 @@ for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, e =
   if (f && ev === 'pointerup' && G.phase === 'start') begin();
 });
 for (const ev of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(ev, e => e.preventDefault());
-document.addEventListener('visibilitychange', () => { fingers.clear(); clearTimeout(holdTimer); document.hidden ? Sound.suspend() : G.paused || Sound.resume(); });
+document.addEventListener('visibilitychange', () => { fingers.clear(); clearTimeout(holdTimer); document.hidden ? Sound.suspend() : G.paused || Sound.resume(); if (!document.hidden) moonAt = G.T; });
 
 // ---- 場面 ----
 function startScene() {
@@ -208,15 +208,21 @@ async function dark() {
 }
 async function leave() { waiters = []; G.hint = null; Sound.stopVoice(); await anim(8, p => G.fade = p); sleep('left'); }    // 途中で離れた: 静かに眠る
 
+// 眠ったまま開いた直後だけ、親への目印に薄い月を出す(ここを3秒押すと親の画面)。遊び終わった直後には出さない。
+let moonAt = -99;
+function moonMark() {
+  const t = G.T - moonAt; if (t > 6) return; g.globalAlpha = .38 * clamp(t) * clamp(6 - t);
+  circ(W - 55, 55, 20, '#f6e9bd'); g.globalAlpha = 1; circ(W - 46, 49, 17, '#000');
+}
 let prev = 0;
 function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.1, (now - prev) / 1000 || 0) * SPEED; prev = now; if (G.paused) return;
   G.T += dt; for (const w of [...waiters]) if (waiters.includes(w) && w.cond()) { waiters.splice(waiters.indexOf(w), 1); w.ok(); }
-  if (G.phase === 'dark' || G.phase === 'asleep') { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return; }
+  if (G.phase === 'dark' || G.phase === 'asleep') { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (G.phase === 'asleep') moonMark(); return; }
   G.scene?.update?.(dt); G.idle += dt; G.scene?.draw();
   if (G.hint && G.phase === 'play') { if (G.idle > 6 && G.T > G.voiceEnd + 3) { const p = G.hint.pos(); if (p) finger(...p); if (G.T - G.hintSaid > [12, 16, 30][Math.min(G.hintN, 2)]) { G.hintN++; G.hintSaid = G.T; say(G.hint.voice); } } if (G.T - G.lastTouch > 180) leave(); }
   if (G.fade > 0) { g.fillStyle = `rgba(0,0,0,${G.fade})`; g.fillRect(-2, -2, W + 4, H + 4); }
 }
 addEventListener('resize', resize); resize();
 function toStart() { reset(); store.set('asleep', false); G.phase = 'start'; G.scene = startScene(); }
-if (store.get('asleep', false)) G.phase = 'asleep'; else G.scene = startScene();
+if (store.get('asleep', false)) { G.phase = 'asleep'; moonAt = G.T; } else G.scene = startScene();
