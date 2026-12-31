@@ -1,7 +1,7 @@
 // https で開いたときだけ動く。初回に全部しまい、以後はオフラインで遊べる。
-const C = 'shobosha-v6';
+const C = 'shobosha-v7';
 self.addEventListener('install', e => e.waitUntil((async () => { const c = await caches.open(C);
-  await c.addAll(['./', 'index.html', 'style.css', 'manifest.json', 'icon-180.png', 'icon-512.png', 'js/sound.js?v=6', 'js/draw.js?v=6', 'js/cake.js?v=6', 'js/trash.js?v=6', 'js/mail.js?v=6', 'js/story.js?v=6', 'js/parent.js?v=6', 'tools/lines.tsv']);
+  await c.addAll(['./', 'index.html', 'style.css', 'manifest.json', 'icon-180.png', 'icon-512.png', 'js/sound.js?v=7', 'js/draw.js?v=7', 'js/cake.js?v=7', 'js/trash.js?v=7', 'js/mail.js?v=7', 'js/snow.js?v=7', 'js/story.js?v=7', 'js/parent.js?v=7', 'tools/lines.tsv']);
   // 音声ファイルがある場合だけ、それもしまう(公開版にはない)
   if ((await fetch('audio/hello.m4a')).ok) { const ids = (await (await c.match('tools/lines.tsv')).text()).split('\n').map(l => l.split('\t')[0]).filter(Boolean); await Promise.all(ids.map(i => c.add(`audio/${i}.m4a`).catch(() => {}))); }
   self.skipWaiting(); })()));

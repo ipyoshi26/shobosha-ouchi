@@ -80,7 +80,8 @@ const Sound = (() => {
     fire: [['song1',T3],['song2','songa'],['song3',T3],['song4','songb'],['song5',T3],['song6',T3],['song7',T3],['song8','songc']],
     cake: [['c1',T3],['c2','ca'],['c3',T3],['c4','cb'],['c5',T3],['c6',T3],['c7',T3],['c8','songc']],
     trash: [['t1',T3],['t2','ta'],['t3',T3],['t4','songb'],['t5',T3],['t6',T3],['t7',T3],['t8','songc']],
-    mail: [['m1',T3],['m2','ma'],['m3',T3],['m4','mb'],['m5',T3],['m6',T3],['m7',T3],['m8','songc']] };
+    mail: [['m1',T3],['m2','ma'],['m3',T3],['m4','mb'],['m5',T3],['m6',T3],['m7',T3],['m8','songc']],
+    snow: [['s1',T3],['s2','sa'],['s3',T3],['s4','sb'],['s5',T3],['s6',T3],['s7',T3],['s8','songc']] };
   function song({ words = 'fire', verses = 2, gain = 1 } = {}) {   // 長さ(秒)を返す
     stopSong(); if (!ctx) return 0; songBus = ctx.createGain(); songBus.gain.value = gain; songBus.connect(master);
     let t = .1;

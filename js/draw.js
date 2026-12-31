@@ -45,9 +45,9 @@ function truck(x, y, s, o = {}) {
   }, rot);
 }
 function star(x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU, q = i % 2 ? r * .3 : r; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = '#fffbe6'; g.fill(); }
-function tree(x, y, s, c = '#7fa86b') { at(x, y, s, () => { rr(-12, -70, 24, 72, 8, '#9a7455'); circ(-28, -88, 38, c); circ(28, -88, 38, c); circ(0, -120, 44, c); }); }
+function tree(x, y, s, c = '#7fa86b') { at(x, y, s, () => { rr(-12, -70, 24, 72, 8, '#9a7455'); circ(-28, -88, 38, c); circ(28, -88, 38, c); circ(0, -120, 44, c); if (isSnow()) { ell(0, -150, 34, 15, '#fbfdff'); ell(-34, -112, 24, 11, '#fbfdff'); ell(34, -112, 24, 11, '#fbfdff'); } }); }
 function house(x, y, s, wall, roof, lit = 0, off = '#b8d4d8') {
-  at(x, y, s, () => { rr(-60, -90, 120, 90, 6, wall); poly([[-76, -86], [0, -146], [76, -86]], roof); rr(-14, -46, 28, 46, 6, '#8a6a52');
+  at(x, y, s, () => { rr(-60, -90, 120, 90, 6, wall); poly([[-76, -86], [0, -146], [76, -86]], roof); if (isSnow()) poly([[-58, -101], [0, -150], [58, -101], [30, -108], [0, -100], [-30, -108]], lit < .3 && off !== '#b8d4d8' ? '#8b9abb' : '#fbfdff'); rr(-14, -46, 28, 46, 6, '#8a6a52');
     for (const a of [-40, 40]) rr(a - 12, -68, 24, 24, 4, mix(off, '#ffdc86', lit)); });
 }
 function cloud(x, y, s, a = .8) { g.globalAlpha = a; at(x, y, s, () => { circ(-38, 0, 26, '#fff'); circ(0, -12, 36, '#fff'); circ(40, 0, 28, '#fff'); rr(-60, 0, 126, 27, 14, '#fff'); }); g.globalAlpha = 1; }
@@ -55,8 +55,8 @@ function skyland(dusk = 0, seed = 0, horizon = .42) {
   const top = dusk < .5 ? mix('#bfe0ea', '#f1b98c', dusk * 2) : mix('#f1b98c', '#2f3d63', dusk * 2 - 1), bot = dusk < .5 ? mix('#e9f4ee', '#f9dcae', dusk * 2) : mix('#f9dcae', '#5a5f8a', dusk * 2 - 1);
   const s = g.createLinearGradient(0, 0, 0, H * horizon); s.addColorStop(0, top); s.addColorStop(1, bot); g.fillStyle = s; g.fillRect(-2, 0, W + 4, H);
   if (dusk < .8) { cloud(W * (.2 + .13 * (seed % 3)), H * .1, 1, .8 * (1 - dusk)); cloud(W * (.78 - .1 * (seed % 2)), H * .17, .75, .7 * (1 - dusk)); }
-  const h1 = mix('#a9cba0', '#3f5566', dusk * .85), h2 = mix('#b7d59b', '#47605f', dusk * .8);
-  ell(W * .22, H * (horizon + .1), W * .42, H * .2, h1); ell(W * .82, H * (horizon + .1), W * .45, H * .17, h1); g.fillStyle = h2; g.fillRect(-2, H * horizon, W + 4, H);
+  const sn = isSnow(), h1 = sn ? mix('#d6e3ea', '#55658a', dusk * .85) : mix('#a9cba0', '#3f5566', dusk * .85), h2 = sn ? mix('#f1f6f9', '#66769a', dusk * .8) : mix('#b7d59b', '#47605f', dusk * .8);
+  ell(W * .22, H * (horizon + .1), W * .42, H * .2, h1); ell(W * .82, H * (horizon + .1), W * .45, H * .17, h1); g.fillStyle = h2; g.fillRect(-2, H * horizon, W + 4, H); if (sn) flakes(dusk);
 }
 function building(kind, x, y, s, t, smoke = 0) {
   if (smoke) for (let i = 0; i < 5; i++) { const p = (t * .22 + i / 5) % 1; g.globalAlpha = .4 * (1 - p) * smoke; circ(x + Math.sin(t + i) * 12 + p * 30, y - (230 + p * 170) * s, (18 + p * 34) * s, '#8a8a90'); } g.globalAlpha = 1;
@@ -149,3 +149,19 @@ function mail(x, y, s, o = {}) {
 }
 function postbox(x, y, s, kind, bump = 0) { at(x, y, s, () => { ell(0, 4, 58, 11, 'rgba(60,50,40,.16)'); rr(-12, -84, 24, 86, 6, '#9a7455', ink, 5); rr(-72, -236 - bump * 8, 144, 158, [70, 70, 14, 14], '#d9705f', ink, 6); rr(-42, -124 - bump * 8, 84, 14, 7, '#6e3f3b'); circ(0, -176 - bump * 8, 42, '#fffaf0', ink, 4); headMark(kind, 0, -176 - bump * 8, 38); }); }
 function bellIcon(x, y, wob, t) { circ(x, y, 58, '#fbf5e6', '#c9b999', 5); at(x, y, 1, () => { circ(0, 26, 8, ink); g.beginPath(); g.moveTo(-32, 20); g.quadraticCurveTo(-24, 12, -22, -6); g.arc(0, -8, 22, Math.PI, 0); g.quadraticCurveTo(24, 12, 32, 20); g.closePath(); g.fillStyle = '#efc658'; g.fill(); g.strokeStyle = ink; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); }, Math.sin(t * 7) * (.06 + wob * .3)); }
+
+// ---- 雪の町とホイールローダー ----
+const isSnow = () => G.story === 'snow' && G.phase !== 'start';
+function flakes(dusk) { for (let i = 0; i < 26; i++) { const p = (G.T * (.035 + (i % 4) * .008) + i * .137) % 1; circ(W * ((i * .381) % 1) + Math.sin(G.T * .7 + i) * 14, H * p, 3 + i % 3, `rgba(255,255,255,${.85 - dusk * .3})`); } }
+// o.lift: バケットの高さ(0〜1)、o.load: 雪が入っているか
+function loader(x, y, s, o = {}) {
+  const { sleep = 0, wheel = 0, t = 0, rot = 0, happy = 0, lift = .12 + .04 * Math.sin(t * 1.3), load = 0 } = o, bx = 158, by = -48 - lift * 120;
+  at(x, y, s, () => {
+    ell(0, 2, 205, 13, 'rgba(60,50,40,.18)'); g.save(); g.translate(0, Math.sin(t * 2) * 1.5);
+    rr(-192, -158, 150, 98, 22, '#3f78b5', ink, 6); for (let i = 0; i < 3; i++) rr(-170 + i * 30, -136, 14, 40, 6, '#2f5f94'); rr(-70, -100, 180, 46, 12, '#3f78b5', ink, 6);
+    rr(-66, -236, 156, 158, 28, '#5a93cf', ink, 6); rr(-32, -216, 112, 76, 18, sleep > .5 ? '#9db0b8' : '#d8eef2', ink, 5); rr(-12, -258, 44, 24, 11, sleep > .5 ? '#a89a72' : '#f0cf6c', ink, 5); face(26, -178, sleep, t, happy); g.restore();
+    g.lineCap = 'round'; for (const [w, c] of [[30, ink], [18, '#3f78b5']]) { g.beginPath(); g.moveTo(84, -88); g.lineTo(bx, by); g.strokeStyle = c; g.lineWidth = w; g.stroke(); }
+    if (load) { circ(bx + 26, by - 6, 26, '#fff', '#cfdfe8', 4); circ(bx + 52, by - 2, 20, '#fff', '#cfdfe8', 4); } poly([[bx - 6, by - 34], [bx + 10, by + 4], [bx + 66, by + 16], [bx + 58, by + 38], [bx - 4, by + 36], [bx - 22, by + 4]], '#8d9a9b', ink, 6);
+    for (const wx of [-112, 70]) at(wx, 0, 1.25, () => tyre(0, wheel));
+  }, rot);
+}
