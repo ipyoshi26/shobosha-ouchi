@@ -135,13 +135,14 @@ function litter(k, x, y, s = 1, rot = 0) { at(x, y, s, () => {
 // ---- 郵便車とお手紙 ----
 function envelope(x, y, s, mark) { at(x, y, s, () => { rr(-58, -38, 116, 76, 8, '#fffaf0', ink, 5); g.beginPath(); g.moveTo(-54, -34); g.lineTo(0, 10); g.lineTo(54, -34); g.strokeStyle = '#c9b99a'; g.lineWidth = 5; g.lineJoin = 'round'; g.stroke(); if (mark) { circ(0, 2, 31, '#fff', '#d9897c', 4); headMark(mark, 0, 2, 27); } }); }
 function headMark(kind, x, y, r) { g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip(); const s = r / (kind === 'rabbit' ? 62 : 50); animal(x, y + (kind === 'rabbit' ? 116 : 98) * s, s, kind); g.restore(); }
-// 郵便車: 消防車と見分けやすいよう、上がクリーム色の箱形で、封筒の印つき。o.load: 屋根の小包
+// 郵便車: 若葉色の箱形で、封筒の印つき(収集車の青緑と見分けられる緑)。o.load: 屋根の小包
 function mail(x, y, s, o = {}) {
   const { sleep = 0, wheel = 0, t = 0, rot = 0, happy = 0 } = o;
   at(x, y, s, () => {
     ell(0, 2, 200, 13, 'rgba(60,50,40,.18)'); g.save(); g.translate(0, Math.sin(t * 2) * 1.5);
-    rr(-190, -222, 262, 186, 30, '#f6ead0', ink, 6); rr(-187, -112, 256, 74, [0, 0, 10, 10], '#cf5b52'); rr(-190, -222, 262, 186, 30, null, ink, 6); envelope(-60, -146, .92);
-    rr(40, -196, 160, 158, 34, '#f6ead0', ink, 6); rr(43, -92, 154, 52, [0, 0, 12, 12], '#cf5b52'); rr(40, -196, 160, 158, 34, null, ink, 6);
+    rr(-190, -222, 262, 186, 30, '#86b84f', ink, 6); rr(-187, -112, 256, 74, [0, 0, 10, 10], '#5f9138'); rr(-190, -222, 262, 186, 30, null, ink, 6); envelope(-60, -146, .92);
+    rr(40, -196, 160, 158, 34, '#86b84f', ink, 6); rr(43, -68, 154, 28, [0, 0, 12, 12], '#5f9138'); rr(40, -196, 160, 158, 34, null, ink, 6);
+    rr(-187, -118, 256, 12, 0, '#f6ead0'); rr(43, -72, 154, 8, 0, '#f6ead0');
     rr(82, -178, 106, 72, 20, sleep > .5 ? '#9db0b8' : '#d8eef2', ink, 5); face(136, -143, sleep, t, happy);
     rr(188, -66, 22, 20, 8, sleep > .5 ? '#b9ab8c' : '#fbe08e', ink, 4); rr(-200, -50, 410, 16, 8, '#6b6f73', ink, 5); g.restore(); tyre(-115, wheel); tyre(122, wheel);
   }, rot);
