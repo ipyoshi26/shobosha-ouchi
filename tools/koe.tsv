@@ -1,0 +1,176 @@
+hello	go	こんにちは、隊長！ぼく、消防車。今日もお手伝い、よろしくね！
+wash_mud	calm	体がどろんこだ。指でこすって、洗ってくれる？
+wash_mud_hint	calm	指でごしごし、こすってみて。
+wash_rinse	calm	あわあわだね！こんどは、お水で流そう。
+wash_rinse_hint	calm	あわを指でなでて、流してね。
+wash_wheel	calm	タイヤもどろんこだ。ごしごししてくれる？
+wash_polish	calm	最後にタオルで、きゅっきゅっとふいてね。
+wash_done	go	ぴかぴかになった！ありがとう、隊長！
+call1	go	たいへん！パン屋さんから、煙が出てるって。出発だ！
+call2	go	こんどは、公園の木だって。行こう！
+call3	go	最後は倉庫だよ。もう少し、がんばろう！
+drive_hint	calm	ぼくを指で押して、道を進んでね。
+cat	calm	猫さんが渡るよ。ちょっと待ってね。
+cat_ok	calm	渡れたね。さあ、行こう！
+fire	calm	着いたよ。火のところをずっと押して、お水をかけよう。
+fire_hint	calm	火を指で、ずっと押していてね。
+fire_out	go	消えた！やったね、隊長！
+thanks1	calm	ありがとう。おいしいパンが、また焼けるよ。
+thanks2	calm	ありがとう。木もよろこんでるよ。
+thanks3	calm	ありがとう。荷物もだいじょうぶだったよ。
+home	calm	みんな助かったね。もう夕方だ。おうちに帰ろう。
+nohome	go	あれ？ぼくのおうちが、ない！
+imagine	calm	どんなおうちがいいかな。光っている点を、指でなぞってみて。
+trace_hint	calm	光っている点を、なぞってね。
+trace_roof	calm	つぎは、屋根だよ。
+trace_door	calm	入り口も、あけておこう。
+trace_window	calm	窓も、つけようか。
+imagine_done	calm	わあ。こんなおうちに、入りたいなあ。	ワ'ア、コンナ'/オウチニ'、ハイリタ'イナア
+box	calm	ねえ、隊長。そばの箱に、車とブロックがあるよ。
+box_ask	calm	箱の車に、おうちを作ってあげて。
+night	soft	町はもう、おやすみの時間。明るい窓を、ぽんと押してね。
+night_hint	soft	明るい窓を、ぽんと押してね。
+night_truck	soft	最後は、ぼく。頭を、ぽんとしてくれる？
+goodnight	soft	おやすみ、隊長。
+dark_start	soft	箱の車に、おうちを作ってあげてね。
+dark_roof	soft	屋根は、あるかな？
+dark_door	soft	車は、入れるかな？
+dark_next	soft	お隣さんのおうちも、作る？
+dark_end	soft	あとはよろしくね、隊長。
+song1	sing	おうちをつくろう
+song2	sing	だいじなくるまの
+song3	sing	ブロックつんで
+song4	sing	くるまがすっぽり
+song5	sing	かべをならべて
+song6	sing	やねものせよう
+song7	sing	いりぐちあけて
+song8	sing	おうちができたら
+songton	sing	トン、トン、トン
+songa	sing	おうちだよ
+songb	sing	はいったよ
+songc	sing	うれしいね
+hello_cake	go	こんにちは、隊長！ぼく、ショベルカー。今日は砂場で、ケーキやさんだよ！
+cake_go	go	砂場まで、行こう！
+dig	calm	砂をすくって、型に入れてね。
+dig_hint	calm	砂をさわって、型まで運んでね。
+pat	calm	上から、ぽんぽんって押してね。
+lift	calm	型を、上に持ち上げてみて。
+cake_out	go	わあ、ケーキが出てきた！
+dig2	calm	もういちだん、のせよう。砂を入れてね。	モオ'/イチ'ダン、ノセヨオ'、スナオ'/イレテネ'
+deco	calm	葉っぱやお花で、すきなようにかざってね。
+deco_hint	calm	かざりをさわって、ケーキにのせてね。
+deco_bell	calm	すてきなケーキだね！できたら、ベルをぽんと押してね。
+serve	calm	みんなが来たよ。ケーキをくばってあげて。
+serve_hint	calm	お皿を、みんなの前に運んでね。
+serve2	go	また、お客さんだよ！
+amu	calm	いただきます。あむ、あむ、あむ。食べるまね、だよ。	イタダキマ'_ス、ア'ム、ア'ム、ア'ム、タベル'/マネダヨ'
+cake_bear	calm	あれ？くまさんのケーキが、まだないよ。
+cake_ask	calm	箱のブロックで、くまさんのケーキを作ってあげて。
+night_shop	soft	お店は、もうおしまい。明るい窓を、ぽんと押してね。
+cake_dark1	soft	箱のブロックで、くまさんのケーキを作ってあげてね。
+cake_dark2	soft	上に、何をのせようか？
+cake_dark3	soft	もういちだん、高くできるかな？	モオ'/イチ'ダン、タ'カク/デキ'ルカナ？
+cake_dark4	soft	ほかの子にも、ケーキを作る？
+hello_trash	go	こんにちは、隊長！ぼく、ごみ収集車。もう、おなかがぺこぺこなんだ。	コンニチワ'、タイチョオ'、ボ'ク、ゴミシュウシュ'ウシャ、モ'オ、オナカガ'/ペコペコナ'ンダ
+trash_go	go	町へ、ごみを食べに行こう！
+pick	calm	うしろの大きなお口に、ごみを入れてね。
+pick_hint	calm	ごみをさわって、お口まで運んでね。
+yum	go	もぐもぐ。おいしい！
+sort	calm	紙と、びんと、缶に分けるよ。同じ絵のところへ運んでね。
+sort_hint	calm	同じ絵の箱に、入れてね。
+sort_done	go	ぜんぶ、分けられたね！
+clean	calm	道が、まだよごれてる。ごしごししてくれる？
+clean_hint	calm	よごれを指で、ごしごしこすってね。
+clean_done	go	わあ、お花が咲いた！町が、ぴかぴかだ！
+trash_home	calm	もう夕方だ。ぼく、おなかいっぱい。おうちに帰ろう。
+trash_box	calm	あれ？箱さんは、まだはらぺこみたい。
+trash_ask	calm	ブロックを集めて、箱に食べさせてあげて。
+trash_dark1	soft	箱さんが、まだはらぺこなんだ。ブロックを、食べさせてあげてね。	ハコサンガ'、マ'ダ/ハラペコナ'ンダ、ブロ'ックオ、タベ'サセテ/アゲ'テネ
+trash_dark2	soft	車に乗せて、少しずつ運んでね。
+trash_dark3	soft	つぎは、どの色を食べるかな？
+trash_dark4	soft	もう、落ちていないかな？
+c1	sing	ケーキをつくろう
+c2	sing	ブロックかさねて
+c3	sing	おはなもかざって
+c4	sing	きれいなケーキが
+c5	sing	おさらにのせて	オサラニ'/ノセテ'
+c6	sing	みんなをよんで
+c7	sing	あむあむたべて
+c8	sing	くまさんにこにこ
+ca	sing	のせようね
+cb	sing	できたよね
+t1	sing	ブロックあつめて
+t2	sing	くるまにのせて
+t3	sing	あかいのあおいの	アカイ'ノ/アオ'イノ
+t4	sing	はこのおくちに	ハコノ'/オクチニ'
+t5	sing	まだまだたべたい	マ'ダマダ/タベタ'イ
+t6	sing	ゆっくりはこんで
+t7	sing	おなかいっぱい
+t8	sing	おへやもにこにこ
+ta	sing	はこぼうね
+hello_mail	go	こんにちは、隊長！ぼく、ゆうびんしゃ。今日はお手紙を届けるよ！
+mail_go	go	まずは、郵便局まで行こう！
+draw	calm	お手紙を作ろう。指で、すきな絵をかいてね。
+draw2	calm	もういちまい作ろう。こんどは、なにをかく？	モオ'/イチ'マイ/_ツク'ロオ、コ'ンドワ、ナ'ニオ/カ'ク？
+draw_hint	calm	紙の上を、指でなぞってみて。
+draw_bell	calm	かけたら、ベルをぽんと押してね。
+stamp	calm	切手を、ぺたっとはってね。	キッテオ'、ペタ'ット/ハッテネ'
+stamp_ok	go	すてきなお手紙が、できたね！
+mail_start	go	よし、届けに出発だ！
+post	calm	同じ顔のポストに、入れてね。
+post_hint	calm	お手紙をさわって、同じ顔のポストまで運んでね。
+post_ok	go	お手紙、届いたよ！
+open	calm	みんなが待ってるよ。お手紙をぽんと押して、開いてあげて。
+open_hint	calm	お手紙を、ぽんと押してね。
+open_ok	go	わあ、うれしいな！すてきな絵を、ありがとう。
+mail_home	calm	もう夕方だ。おうちに帰ろう。
+mail_box	calm	あれ？小包が、まだ残ってる。
+mail_ask	calm	お部屋のぬいぐるみに、ブロックの小包を届けてあげて。
+mail_dark1	soft	お部屋のぬいぐるみが、待ってるよ。車にブロックの小包をのせて、届けてあげてね。
+mail_dark2	soft	次は、だれに届ける？
+mail_dark3	soft	中には、なにが入っているのかな？	ナ'カニワ、ナ'ニガ/ハ'イッテ/イル'ノカナ？
+mail_dark4	soft	お返事の小包も、運んでくれる？
+m1	sing	おてがみとどけよう	オテガミ'/トドケヨ'オ
+m2	sing	こづつみのせて
+m3	sing	だれのおうちに
+m4	sing	くるまでゆっくり	クルマデ'/ユック'リ
+m5	sing	こんにちはって
+m6	sing	おへんじもらって
+m7	sing	もうひとつのせて	モオ'/_ヒト'ツ/ノセテ'
+m8	sing	みんなにとどいて
+ma	sing	はこぼうね
+mb	sing	すすもうね
+hello_snow	go	こんにちは、隊長！ぼく、ホイールローダー。雪が、いっぱいつもったよ！
+snow_go	go	雪かきに、出発だ！
+plow	calm	道が、雪でうまってる。指で、雪をどけてくれる？
+plow_hint	calm	雪を指で押して、どけてね。
+plow_ok	go	道ができたよ！これで、遊びに行けるね。
+pile	calm	集めた雪で、かまくらを作ろう。雪を、まんなかに運んでね。
+pile_hint	calm	雪をさわって、まんなかに運んでね。
+snow_pat	calm	ぺたぺた、かためよう。
+hole	calm	入り口をほってね。指で、ごしごし。
+hole_hint	calm	暗いところを、指でこすってね。
+kama_ok	go	かまくらが、できた！
+kama_safe	calm	本物のかまくらは、大人といっしょに作ろうね。
+pile2	go	もうひとつ、作ろう！	モオ'/_ヒト'ツ、_ツク'ロオ
+invite	calm	みんなを、かまくらに連れてきてあげて。
+invite_hint	calm	お友だちをさわって、かまくらまで連れていってね。
+invite2	go	また、お友だちが来たよ！
+invite_ok	calm	わあ、あったかいね。ありがとう。
+snow_home	calm	もう夕方だ。おうちに帰ろう。
+snow_box	calm	ねえ、隊長。お部屋にも、道があったらいいな。
+snow_ask	calm	ブロックを並べて、車の道を作ってあげて。
+snow_dark1	soft	ブロックを並べて、車の道を作ってあげてね。
+snow_dark2	soft	道は、どこまで続くかな？
+snow_dark3	soft	トンネルも、作れるかな？
+snow_dark4	soft	ぬいぐるみのおうちまで、つながるかな？
+s1	sing	みちをつくろう
+s2	sing	ブロックならべて
+s3	sing	まっすぐまがって
+s4	sing	くるまがすいすい
+s5	sing	もっとながく
+s6	sing	トンネルくぐって
+s7	sing	おうちについたら
+s8	sing	みんなでにこにこ
+sa	sing	つなごうね
+sb	sing	はしれたよ

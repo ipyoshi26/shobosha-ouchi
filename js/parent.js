@@ -19,7 +19,7 @@ const Parent = (() => {
   function render() {
     const r = recs(), last = r[r.length - 1];
     $('state').textContent = { start: 'まだ始まっていません。', play: '遊んでいる途中です。', dark: '音声だけの時間です。', asleep: '眠っています。「最初から始める」を押すまで、遊べません。' }[G.phase];
-    for (const b of $('len').children) { const on = +b.dataset.len === store.get('len', 10); b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); } $('vol').value = Sound.volume;
+    for (const b of $('len').children) { const on = +b.dataset.len === store.get('len', 10); b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); } $('vol').value = Sound.volume; $('credit').textContent = Sound.credit && '声 ' + Sound.credit; $('credit').hidden = !Sound.credit;
     const box = $('review'); box.textContent = '';
     if (last && G.phase !== 'play') { const h = document.createElement('h2'); h.textContent = '前回はどうでしたか？'; box.append(h);
       for (const [k, q] of [['calm', '泣かずに終われた'], ['played', 'その後、5分以上ほかの遊びができた']]) { const d = document.createElement('div'); d.className = 'q'; const s = document.createElement('span'); s.textContent = q; const w = document.createElement('div'); w.className = 'seg';

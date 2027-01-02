@@ -6,13 +6,15 @@ const Sound = (() => {
   const raw = {}, buf = {};
   let volume = 0.8;
   const text = {}, tts = window.speechSynthesis; let spoken = false, chant = [];
-  const load = async id => { try { const r = await fetch(`audio/${id}.m4a`); if (r.ok) raw[id] = await r.arrayBuffer(); } catch (e) {} };
+  const load = async id => { try { const r = await fetch(`audio/${id}.m4a`, { cache: 'no-cache' }); if (r.ok) raw[id] = await r.arrayBuffer(); } catch (e) {} };
+  let credit = '';
   const loading = (async () => {
     const all = {}; try { for (const l of (await (await fetch('tools/lines.tsv')).text()).split('\n')) { const [id, t] = l.split('\t'); if (t) all[id] = t; } } catch (e) { console.warn('セリフを読めません'); }
     const ids = Object.keys(all);
     if (new URLSearchParams(location.search).get('voice') !== 'ipad') await load('hello');   // ?voice=ipad で公開版の声を試せる
     if (raw.hello) await Promise.all(ids.map(id => raw[id] || load(id)));
     for (const id of ids) if (!raw[id]) text[id] = all[id];
+    if (raw.hello) try { const r = await fetch('audio/credit.txt', { cache: 'no-cache' }); if (r.ok) credit = (await r.text()).trim(); } catch (e) {}
   })();
   // iPadの読み上げは、止めた直後の命令が抜けたり、詰まって黙ったりする。少し待ってから話し、始まらなければ2回までやり直す。
   let timers = [];
@@ -104,6 +106,7 @@ const Sound = (() => {
     lull(n = 0) { note(midi(76 - [0, 2, 4, 7, 9, 12, 14][n % 7]), 0, 1.1, .1); },
     suspend() { hush(); if (ctx) ctx.suspend(); }, resume() { if (!hush()) tts?.resume(); spoken = false; if (ctx) ctx.resume(); },
     set volume(v) { volume = v; if (master) master.gain.value = v; }, get volume() { return volume; },
+    get credit() { return credit; },
     get info() { return { state: ctx && ctx.state, decoded: Object.keys(buf).length }; }
   };
 })();
