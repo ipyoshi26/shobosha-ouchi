@@ -2,7 +2,7 @@
 const C = 'shobosha-v8';
 self.addEventListener('install', e => e.waitUntil((async () => { const c = await caches.open(C);
   await c.addAll(['./', 'index.html', 'style.css', 'manifest.json', 'icon-180.png', 'icon-512.png', 'js/sound.js?v=8', 'js/draw.js?v=8', 'js/cake.js?v=8', 'js/trash.js?v=8', 'js/mail.js?v=8', 'js/snow.js?v=8', 'js/story.js?v=8', 'js/parent.js?v=8', 'tools/lines.tsv']);
-  // 音声ファイルがある場合だけ、それもしまう(公開版にはない)
+  // 音声ファイルがある場合だけ、それもしまう
   if ((await fetch('audio/hello.m4a')).ok) { const ids = (await (await c.match('tools/lines.tsv')).text()).split('\n').map(l => l.split('\t')[0]).filter(Boolean); await Promise.all([...ids.map(i => `audio/${i}.m4a`), 'audio/credit.txt'].map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {}))); }
   self.skipWaiting(); })()));
 self.addEventListener('activate', e => e.waitUntil((async () => { for (const k of await caches.keys()) if (k.startsWith('shobosha-') && k !== C) await caches.delete(k); await self.clients.claim(); })()));

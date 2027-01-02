@@ -19,8 +19,13 @@
 
 オフラインで使うには https のサイトに置く。一度開いて読み込めば、以後は通信なしで動く。
 
-## 公開版の声
-`audio/` は公開しない（VOICEVOX:春日部つむぎ の声は家の版だけで使い、家族の声も載せないため）。
+## 声
+音声: **VOICEVOX:春日部つむぎ**
+
+`audio/` の音声は、このアプリで遊ぶためのもの。取り出して配り直したり、自作と偽ったりしないこと。
+使うときは [VOICEVOXの規約](https://voicevox.hiroshiba.jp/term/) と [春日部つむぎの規約](https://tsumugi-official.studio.site/rule) に従い、クレジットを書くこと。
+
+`audio/` に置いたものは公開される。家族の録音は、ここに入れたまま公開しない。
 `audio/` がないときは、iPadの読み上げ機能がセリフを話す。
 家で試すときは、アドレスの最後に `?voice=ipad` を付ける。
 
@@ -35,7 +40,7 @@
 
 ## 声を差し替える
 `audio/` の同じ名前のファイル（m4a）を置き換える。セリフは `tools/lines.tsv`（公開版の読み上げにも使う）。
-家の版の声は、VOICEVOXのエンジンを起動して `python3 tools/make-koe.py audio` で作る。言い回しと話し方は `tools/koe.tsv`。
+声は、VOICEVOXのエンジンを起動して `python3 tools/make-koe.py audio` で作る。言い回しと話し方は `tools/koe.tsv`。
 セリフを足すときは、両方のファイルに書く。クレジットは `audio/credit.txt` に書くと、保護者の画面に出る。
 
 ## 確認用

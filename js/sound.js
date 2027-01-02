@@ -1,6 +1,6 @@
 'use strict';
 // 声は audio/<id>.m4a。同じ名前のファイルに置きかえると、家族の声になる。
-// audio/ がないとき(公開版)は、端末の読み上げ機能が tools/lines.tsv の文を話す。
+// audio/ がないときは、端末の読み上げ機能が tools/lines.tsv の文を話す。
 const Sound = (() => {
   let ctx, master, voiceBus, songBus, cur, noise, noiseGain, noiseFilter;
   const raw = {}, buf = {};

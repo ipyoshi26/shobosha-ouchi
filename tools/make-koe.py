@@ -1,6 +1,6 @@
 #!/usr/bin/python3
-"""家の版の声を VOICEVOX で作る。エンジンを起動してから: python3 tools/make-koe.py 出力先 [話者番号] [id ...]
-作った音声は公開しない(audio/ は .gitignore 済み)。規約: https://voicevox.hiroshiba.jp/term/"""
+"""声を VOICEVOX で作る。エンジンを起動してから: python3 tools/make-koe.py 出力先 [話者番号] [id ...]
+クレジットが必要。規約: https://voicevox.hiroshiba.jp/term/ と、各キャラクターの規約"""
 import array, json, os, subprocess, sys, tempfile, urllib.parse, urllib.request, wave
 OUT, SPK, ONLY = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 8, sys.argv[3:]
 MOOD = dict(go=(1.0, .03, 1.45), calm=(.94, 0, 1.3), soft=(.85, -.02, 1.05), sing=(.9, .02, 1.2))   # 速さ, 高さ, 抑揚
